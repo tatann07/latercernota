@@ -1,4 +1,4 @@
-<!doctype html>
+export default `<!doctype html>
 <html lang="es-MX">
   <head>
     <meta charset="utf-8" />
@@ -22,3 +22,4 @@
     <div id="notice" role="status"></div>
   </body>
 </html>
+`;

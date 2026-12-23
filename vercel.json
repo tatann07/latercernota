@@ -2,11 +2,5 @@
   "framework": "express",
   "regions": [
     "iad1"
-  ],
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/index.html"
-    }
   ]
 }

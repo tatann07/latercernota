@@ -1,3 +1,4 @@
+import portada from "./portada.js";
 import { options, startExternal, capture, mercado } from "./payments.js";
 import { extras } from "./extras.js";
 import express from "express";
@@ -120,6 +121,7 @@ app.get("/uploads/:file", async (req, res) => {
     .send(bytes);
 });
 app.use("/icons", express.static("node_modules/lucide-static/icons"));
+app.get(["/", "/index.html"], (req, res) => res.type("html").send(portada));
 app.use(express.static("public"));
 function expire(d) {
   for (let o of d.orders)
