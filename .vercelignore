@@ -1,0 +1,9 @@
+data/
+.env*
+*.cmd
+*.log
+*.sqlite*
+INICIO.md
+publicar.local.mjs
+node_modules/
+.git/

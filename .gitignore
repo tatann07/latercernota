@@ -1,0 +1,13 @@
+data/
+node_modules/
+.env
+*.sqlite*
+*.log
+
+
+.env.*
+!.env.example
+.vercel/
+*.cmd
+INICIO.md
+publicar.local.mjs

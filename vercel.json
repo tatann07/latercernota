@@ -1,0 +1,6 @@
+{
+  "framework": "express",
+  "regions": [
+    "iad1"
+  ]
+}
