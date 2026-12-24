@@ -12,6 +12,7 @@ export default `<!doctype html>
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/media/title.woff2" as="font" crossorigin />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/atelier.css" />
     <script src="/app.js" defer></script>
     <script src="/suite.js" defer></script>
   </head>

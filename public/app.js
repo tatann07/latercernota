@@ -686,14 +686,103 @@ function login(mode = "login") {
     "</div>"
   );
 }
+const glyph = (k) => '<img class="glyph" alt="" src="/icons/' + k + '.svg">';
 function account() {
   if (!U) return login();
-  return (
-    heading("Mi cuenta / " + U.points + " puntos", U.name) +
-    `<div class="wrap">${U.role ? link("admin", "Business Suite ↗", "button gold") : ""}${link("favoritos", "Favoritos")}${link("armario", "Armario")}${link("asistente", "Recomendaciones")}${btn("logout", "Cerrar sesión")}</div><div class="split"><div><h2>Mis pedidos</h2>${U.orders.map((o) => link("pedido/" + o.id, e(o.id) + " · " + date(o.date) + " · " + money(o.total) + " · " + e(o.status), "line")).join("") || "<p>Aún no hay pedidos</p>"}<h3>Notificaciones</h3>${U.messages.map((v) => "<p>" + e(v) + "</p>").join("") || "Sin novedades"}<h3>Alertas activas</h3>${U.alerts.map((a) => btn("alert", e(a.sku) + " ×", a.sku)).join("")}<h3>Seguridad</h3>${U.twoFactor ? "Doble factor activo" : btn("otp", "Configurar doble factor")}${U.sessions.map((x) => "<p>" + e(new Date(x.date).toLocaleString()) + (x.current ? " · Actual" : "") + "</p>").join("")}${btn("revoke", "Cerrar otras sesiones")}</div><div class="panel"><h3>Mis datos</h3>${form("profile", field("name", "Nombre", U.name) + field("phone", "Teléfono", U.phone) + field("addresses", "Direcciones, una por línea", U.addresses.join("\n"), "textarea") + field("prefs", "Preferencias olfativas", U.prefs) + tick("consent", "Compartir mis gustos con atención a clientes", U.consent) + tick("reminders", "Guardar mi bolsa y recibir recordatorios si confirmé el newsletter", U.reminders), "Guardar")}</div></div>`
-  );
+  const tabs = {
+    pedidos: ["Mis pedidos", "pedidos"],
+    datos: ["Datos personales", "user-round"],
+    avisos: ["Notificaciones", "bell"],
+    seguridad: ["Seguridad", "usuarios"],
+  };
+  const current = Object.hasOwn(tabs, arg) ? arg : "pedidos";
+  const body = {
+    pedidos: () =>
+      U.orders
+        .map((o) =>
+          link(
+            "pedido/" + o.id,
+            "<span>" +
+              date(o.date) +
+              "<b>" +
+              e(o.id) +
+              "</b></span><span>" +
+              e(o.status) +
+              "</span><strong>" +
+              money(o.total) +
+              " ↗</strong>",
+            "orderItem",
+          ),
+        )
+        .join("") ||
+      '<div class="firstOrder">' +
+        glyph("pedidos") +
+        "<h3>Tu primer pedido</h3><p>Aquí podrás consultar tus compras y seguir cada envío.</p>" +
+        link("catalogo", "Explorar perfumes　→", "button gold") +
+        "</div>",
+    datos: () =>
+      form(
+        "profile",
+        field("name", "Nombre", U.name) +
+          field("phone", "Teléfono", U.phone, "tel") +
+          field(
+            "addresses",
+            "Direcciones, una por línea",
+            U.addresses.join("\n"),
+            "textarea",
+          ) +
+          field("prefs", "Preferencias olfativas", U.prefs) +
+          tick(
+            "consent",
+            "Compartir mis gustos con atención a clientes",
+            U.consent,
+          ) +
+          tick(
+            "reminders",
+            "Guardar mi bolsa y recibir recordatorios si confirmé el newsletter",
+            U.reminders,
+          ),
+        "Guardar cambios",
+      ),
+    avisos: () =>
+      (U.messages.map((v) => "<p>" + e(v) + "</p>").join("") ||
+        "<p>Estás al día.</p>") +
+      "<h3>Alertas activas</h3>" +
+      (U.alerts
+        .map((a) => btn("alert", e(get(a.sku)?.name || a.sku) + " ×", a.sku))
+        .join("") ||
+        "<p>Aún no tienes alertas de precio o disponibilidad.</p>"),
+    seguridad: () =>
+      "<h3>Verificación en dos pasos</h3>" +
+      (U.twoFactor
+        ? "Doble factor activo"
+        : btn("otp", "Configurar doble factor")) +
+      "<h3>Sesiones abiertas</h3>" +
+      U.sessions
+        .map(
+          (x) =>
+            "<p>" +
+            e(new Date(x.date).toLocaleString("es-MX")) +
+            (x.current ? " · Actual" : "") +
+            "</p>",
+        )
+        .join("") +
+      btn("revoke", "Cerrar otras sesiones"),
+  };
+  return `<div class="maison"><div class="identity"><div class="seal">${e(U.name.slice(0, 1).toUpperCase())}</div><div><small>MI CUENTA</small><h1>${e(U.name)}</h1><span>${e(U.points)} puntos</span></div>${U.role ? link("admin", "Business Suite　↗", "staff") : ""}</div>
+ <div class="privateGrid"><nav aria-label="Mi cuenta">${Object.entries(tabs)
+   .map(([k, [title, icon]]) =>
+     link(
+       "cuenta/" + k,
+       glyph(icon) + title,
+       k === current ? "selectedTab" : "",
+     ),
+   )
+   .join(
+     "",
+   )}<hr>${link("favoritos", glyph("heart") + "Favoritos")}${link("armario", glyph("inventario") + "Mi armario")}${link("asistente", glyph("asistente") + "Recomendaciones")}<hr>${btn("logout", glyph("logout") + "Cerrar sesión", "", "plain")}</nav>
+ <div class="privatePanel"><div class="privateTitle"><h2>${tabs[current][0]}</h2>${current === "pedidos" ? "<span>" + U.orders.length + "</span>" : ""}</div>${body[current]()}</div></div></div>`;
 }
-
 function page() {
   switch (route) {
     case "catalogo":
@@ -884,6 +973,10 @@ async function render(scroll = true) {
     }
     if (route === "producto" && scroll) eventLog("vista", arg);
     if (scroll) window.scrollTo(0, 0);
+    const selectedTab = $(".privateGrid .selectedTab, .studio nav .active");
+    if (selectedTab && innerWidth <= 970)
+      selectedTab.parentElement.scrollLeft =
+        selectedTab.offsetLeft - selectedTab.parentElement.offsetLeft - 18;
   } catch (err) {
     app.innerHTML =
       '<main class="container"><h2>' +

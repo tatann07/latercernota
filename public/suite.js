@@ -330,33 +330,51 @@ function dashboard(k) {
         ]
       : []),
   ]);
-  if (k === "panel")
+  if (k === "panel") {
+    const live = A.products.filter((p) => p.status === "Publicado"),
+      total = live.length;
+    const ready = live.filter((p) => p.available > 0).length,
+      pending = live.filter((p) => p.pendingStock).length;
+    const startLabel = new Date(start).toISOString().slice(0, 10),
+      endLabel = new Date(end - 86400000).toISOString().slice(0, 10);
+    const statuses = [
+      ["Disponibles", ready],
+      ["Por confirmar", pending],
+      ["Agotados", total - ready - pending],
+    ];
+    const metric = [
+      ["finanzas", "Ingresos", money(income)],
+      ["pedidos", "Pedidos", orders.length],
+      ["ticket", "Ticket promedio", money(income / paid.length || 0)],
+      [
+        "clock",
+        "Por cobrar",
+        orders.filter((o) => o.status === "Pago pendiente").length,
+      ],
+    ];
     return (
-      '<div class="catalogTop">' +
-      link("admin/pedidos", "Consultar pedidos →") +
-      (A.modules.includes("productos")
-        ? link("admin/productos", "Gestionar productos →")
-        : "") +
-      "</div>" +
-      filter +
-      tiles([
-        ["Ingresos", money(income)],
-        ["Pedidos", orders.length],
-        ["Ticket promedio", money(income / paid.length || 0)],
-        [
-          "En espera",
-          orders.filter((o) => o.status === "Pago pendiente").length,
-        ],
-      ]) +
-      '<section class="surface"><h3>Ventas del periodo</h3>' +
-      chart +
-      "</section><h3>Pedidos recientes</h3>" +
-      table(
-        ["Pedido", "Fecha", "Estado", "Total"],
-        orders
-          .slice(0, 6)
-          .map((o) => [o.id.slice(0, 8), dt(o.date), o.status, money(o.total)]),
-      ) +
+      `<div class="timebar"><div>${[1, 7, 30, 90, 365].map((n) => btn("period", n === 1 ? "Hoy" : n === 365 ? "1 año" : n + " días", n, !periodFrom && days === n ? "chosen" : "plain")).join("")}</div><details><summary>${glyph("calendar")}${startLabel.slice(8) + "/" + startLabel.slice(5, 7)} — ${endLabel.slice(8) + "/" + endLabel.slice(5, 7) + "/" + endLabel.slice(0, 4)}</summary>${form("period", field("from", "Desde", startLabel, "date") + field("to", "Hasta", endLabel, "date"), "Aplicar")}</details></div>
+ <div class="figures">${metric.map(([ico, l, v]) => "<div><i>" + glyph(ico) + "</i><span>" + l + "</span><strong>" + e(v) + "</strong></div>").join("")}</div>
+ <div class="businessGrid"><div class="salesBlock">${chart.replace("Ingresos diarios · MXN", "Ingresos diarios <small>MXN</small>").replace("Todavía no hay ventas cobradas.", '<div class="zero">' + glyph("analitica") + "Sin ventas cobradas en este periodo</div>")}</div>
+ <div class="stockBlock"><h3>Catálogo ${A.modules.includes("productos") ? link("admin/productos", "Productos ↗") : ""}</h3>
+ <div class="stockBody"><div class="ring" style="--a:${(100 * ready) / (total || 1)}%;--b:${(100 * (ready + pending)) / (total || 1)}%"><div><strong>${total}</strong>Publicados</div></div>
+ <div>${statuses.map(([l, v]) => "<p>" + l + "<b>" + v + "</b></p>").join("")}</div></div></div></div>
+ <div class="recent"><h3>Pedidos recientes ${A.modules.includes("pedidos") ? link("admin/pedidos", "Ver pedidos ↗") : ""}</h3>
+ ${
+   orders.length
+     ? table(
+         ["Pedido", "Fecha", "Estado", "Total"],
+         orders
+           .slice(0, 6)
+           .map((o) => [
+             o.id.slice(0, 8),
+             dt(o.date),
+             o.status,
+             money(o.total),
+           ]),
+       )
+     : "<p>" + glyph("pedidos") + "No hay pedidos en estas fechas.</p>"
+ }</div>` +
       toggleForm(
         "Más indicadores y márgenes",
         cards +
@@ -366,6 +384,7 @@ function dashboard(k) {
           ),
       )
     );
+  }
   let notes =
     "<p>Importes en MXN, no auditados. Ingresos = pedidos cobrados vigentes por fecha de pedido, con envío y descuentos. Bruta = ingresos menos costo histórico. Margen = bruta / ingresos. Neta estimada = bruta menos gastos registrados. Ticket = ingresos / pedidos cobrados. Inventario = existencias físicas × costo.</p>";
   if (k === "finanzas")
@@ -1209,7 +1228,45 @@ function adminPage() {
         ],
       ),
   };
-  return `<div class="suite"><aside>${brand}<small>BUSINESS SUITE</small><nav>${A.modules.map((v, i) => link("admin/" + v, '<img alt="" src="/icons/' + v + '.svg">' + labels[v], k === v ? "active" : "")).join("")}</nav>${btn("light", "Cambiar tema", "", "plain")}</aside><main id="contenido"><div class="row"><small>${S.config.demo ? "DEMOSTRACIÓN · " : ""}${e(U.role)}</small>${link("cuenta", e(U.name) + " / Cuenta")}${link("inicio", "Ver tienda ↗")}</div><h1>${labels[k]}</h1>${views[k]()}</main></div>`;
+  const groups = [
+    [
+      "Operación",
+      [
+        "panel",
+        "productos",
+        "inventario",
+        "pedidos",
+        "clientes",
+        "proveedores",
+      ],
+    ],
+    [
+      "Crecimiento",
+      ["finanzas", "marketing", "editor", "analitica", "asistente"],
+    ],
+    ["Sistema", ["usuarios", "ajustes"]],
+  ];
+  return `<div class="suite studio"><aside>${brand}<small>BUSINESS SUITE</small><nav>${groups
+    .map(([l, items]) => {
+      const links = items.filter((v) => A.modules.includes(v));
+      return links.length
+        ? "<span>" +
+            l +
+            "</span>" +
+            links
+              .map((v) =>
+                link(
+                  "admin/" + v,
+                  glyph(v) + labels[v],
+                  k === v ? "active" : "",
+                ),
+              )
+              .join("")
+        : "";
+    })
+    .join("")}</nav></aside>
+  <main id="contenido"><div class="deskHead"><span>${S.config.demo ? "Demo · " : ""}${e(U.role)}</span>${link("inicio", "Ver tienda ↗")}${btn("light", glyph("theme") + '<span class="sr">Cambiar tema</span>', "", "plain")}${link("cuenta", "<b>" + e(U.name.slice(0, 1).toUpperCase()) + "</b>" + e(U.name))}</div>
+  <div class="deskTitle"><h1>${labels[k]}</h1>${k === "panel" && A.modules.includes("productos") ? btn("new", "＋ Nuevo producto", "", "gold") : ""}</div>${views[k]()}</main></div>`;
 }
 async function adminPost(b) {
   if (

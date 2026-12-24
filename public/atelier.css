@@ -1,0 +1,617 @@
+.glyph {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex: none;
+  filter: invert(1);
+}
+.maison {
+  max-width: 1190px;
+  margin: auto;
+  --border: #eac89826;
+  --warm: #e6bc90;
+}
+.identity,
+.privateTitle,
+.privateGrid nav a,
+.privateGrid nav button,
+.orderItem {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.identity {
+  background:
+    linear-gradient(90deg, #201916 3%, #201916ed 38%, #20191638),
+    url(/media/wood.webp) center 46% / cover;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 32px 4%;
+  gap: 24px;
+}
+.identity h1 {
+  font: 400 clamp(32px, 3.4vw, 48px)/1.2 Bodoni;
+  margin: 5px 0 8px;
+  letter-spacing: -0.035em;
+}
+.identity small,
+.identity span {
+  color: var(--warm);
+  font-size: 12px;
+}
+.seal {
+  border: 1px solid #dbb7897a;
+  width: 86px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 38px Bodoni;
+  color: var(--warm);
+  background: #2b211b;
+  box-shadow: inset 0 0 0 5px #171311;
+  flex: none;
+}
+.staff {
+  margin-left: auto;
+  background: #f4e6d4;
+  color: #30231a;
+  border-radius: 30px;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.privateGrid {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 4%;
+  margin: 34px 0 70px;
+  align-items: start;
+}
+.privateGrid nav {
+  display: grid;
+  gap: 4px;
+}
+.privateGrid nav a,
+.privateGrid nav button {
+  justify-content: flex-start;
+  border: 0;
+  color: #d4c8bc;
+  font-size: 14px;
+  padding: 13px 16px;
+  border-radius: 9px;
+}
+.privateGrid nav .glyph {
+  opacity: 0.68;
+}
+.privateGrid nav hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+.privateGrid nav .selectedTab,
+.privateGrid nav a:hover,
+.privateGrid nav button:hover {
+  color: var(--warm);
+  background: #2b211c;
+}
+.privatePanel {
+  padding: 28px 4%;
+  background: #161311;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  min-height: 390px;
+}
+.privateTitle {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+.privateTitle h2 {
+  font: 400 30px Bodoni;
+  margin: 0;
+}
+.privateTitle span {
+  background: #30261f;
+  color: var(--warm);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.firstOrder {
+  text-align: center;
+  padding: 34px 0;
+}
+.firstOrder .glyph {
+  width: 36px;
+  height: 36px;
+  filter: invert(78%) sepia(22%) saturate(680%);
+}
+.privatePanel h3 {
+  font: 400 23px Bodoni;
+  margin: 20px 0 8px;
+}
+.privatePanel p {
+  font-size: 14px;
+  color: #bcafa4;
+  margin: 8px 0 22px;
+}
+.privatePanel :is(.button, button, input, textarea) {
+  border-radius: 9px;
+  font-size: 14px;
+}
+.privatePanel form {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.privatePanel form label:nth-child(n + 3) {
+  grid-column: 1/-1;
+}
+.privatePanel label {
+  font-size: 13px;
+}
+.orderItem {
+  justify-content: space-between;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+  flex-wrap: wrap;
+}
+.orderItem b {
+  display: block;
+  font-weight: 400;
+  color: var(--sub);
+}
+@media screen {
+  body.admin {
+    --bg: #13141b;
+    --surface: #1d1e28;
+    --line: #30323e;
+    --ink: #f4f2fc;
+    --sub: #b0b1c2;
+    --gold: #c1adff;
+    --accent: #bba3ff;
+    --base: #241d39;
+    --soft: #343049;
+    --tint: #b79ae9;
+  }
+  body.admin.light {
+    --bg: #f6f6fa;
+    --surface: white;
+    --ink: #201e32;
+    --line: #e6e6ee;
+    --sub: #68697e;
+    --gold: #665098;
+    --accent: #32294d;
+    --base: #fff;
+    --soft: #f0edfc;
+    --tint: #9676db;
+  }
+  .admin .studio {
+    grid-template-columns: 218px minmax(0, 1fr);
+  }
+  .admin .studio aside {
+    background: linear-gradient(165deg, #26213a, #171722 66%);
+    color: #faf7ff;
+    padding: 26px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #46415a transparent;
+  }
+  .admin .studio aside .brand {
+    font-size: 17px;
+    color: white;
+    margin-left: 10px;
+  }
+  .admin .studio aside small {
+    display: block;
+    margin: 6px 0 18px 11px;
+    color: #b6a6de;
+    font-size: 9px;
+  }
+  .admin .studio nav {
+    gap: 2px;
+  }
+  .admin .studio nav span {
+    margin: 17px 12px 6px;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: #a9a3bd;
+  }
+  .admin .studio aside nav a {
+    font-weight: 400;
+    font-size: 12.5px;
+    color: #d5d3e4;
+    padding: 9px 12px;
+  }
+  .admin .studio aside nav a img {
+    filter: invert(1);
+    width: 16px;
+    height: 16px;
+  }
+  .admin .studio aside nav a.active,
+  .admin .studio aside nav a:hover {
+    background: #ffffff14;
+    color: white;
+  }
+  .admin .studio aside nav a.active {
+    background: #d7cafb;
+    color: #282239;
+    font-weight: 600;
+  }
+  .admin .studio aside nav a.active img {
+    filter: none;
+  }
+  .admin .studio main {
+    padding: 0 3.1vw 60px;
+  }
+  .admin.light main .glyph {
+    filter: none;
+  }
+  .deskHead,
+  .deskHead a,
+  .deskHead b,
+  .deskTitle,
+  .timebar,
+  .timebar > div,
+  .timebar summary,
+  .businessGrid h3,
+  .recent h3,
+  .recent > p,
+  .stockBody,
+  .stockBody p,
+  .zero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .deskHead {
+    min-height: 66px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .deskHead > span {
+    margin-right: auto;
+    color: var(--sub);
+  }
+  .deskHead b {
+    font-size: 13px;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--gold);
+    width: 32px;
+    height: 32px;
+  }
+  .admin .deskHead button {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  .deskTitle,
+  .timebar,
+  .businessGrid h3,
+  .recent h3 {
+    justify-content: space-between;
+  }
+  .admin .studio h1 {
+    font: 600 clamp(26px, 2.4vw, 38px)/1.2 Inter;
+    letter-spacing: -0.055em;
+    margin: 29px 0 23px;
+  }
+  .admin button.gold,
+  .admin button.gold:hover {
+    background: var(--accent);
+    color: var(--base);
+    border-color: var(--accent);
+    border-radius: 10px;
+  }
+  .admin button.gold:hover {
+    opacity: 0.85;
+  }
+  .admin .timebar > div,
+  .admin .timebar details {
+    border: 1px solid var(--line);
+    padding: 4px;
+    background: var(--surface);
+    border-radius: 11px;
+    gap: 0;
+    margin: 0;
+  }
+  .admin .timebar button,
+  .admin .timebar summary {
+    font-size: 12px;
+    min-height: 30px;
+    padding: 7px 13px;
+  }
+  .admin .timebar button.chosen {
+    background: var(--soft);
+    color: var(--gold);
+    font-weight: 600;
+    border-color: transparent;
+  }
+  .timebar details {
+    position: relative;
+  }
+  .timebar form {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    padding: 18px;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    z-index: 3;
+    width: 235px;
+  }
+  .figures,
+  .businessGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .figures > div,
+  .admin .businessGrid .panel,
+  .stockBlock,
+  .recent {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 21px;
+  }
+  .figures > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 9px;
+    color: var(--sub);
+    font-size: 13px;
+  }
+  .figures strong {
+    grid-column: 1/-1;
+    color: var(--ink);
+    font: 500 clamp(25px, 2.1vw, 34px) Inter;
+    letter-spacing: -0.04em;
+  }
+  .figures i {
+    grid-column: 2;
+    grid-row: 1;
+    width: 33px;
+    height: 33px;
+    background: #dcd1fd;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+  }
+  .figures i:nth-child(1) .glyph {
+    filter: none;
+    opacity: 0.75;
+  }
+  .figures > div:nth-child(2) i {
+    background: #b9e6dc;
+  }
+  .figures > div:nth-child(3) i {
+    background: #ccdefc;
+  }
+  .figures > div:nth-child(4) i {
+    background: #f4d6b7;
+  }
+  .businessGrid {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .admin .businessGrid h3,
+  .admin .recent h3 {
+    font: 600 16px Inter;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+  }
+  .admin .businessGrid h3 a,
+  .recent h3 a {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .admin .businessGrid .panel {
+    height: 100%;
+    margin: 0;
+  }
+  .admin .businessGrid .chart {
+    height: 148px;
+    justify-content: center;
+  }
+  .admin .businessGrid .chart button {
+    background: var(--tint);
+  }
+  .zero {
+    margin: auto;
+    font-size: 13px;
+    flex-direction: column;
+    padding: 12px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .zero img {
+    opacity: 0.55;
+    width: 26px;
+    height: 26px;
+  }
+  .salesBlock p,
+  .recent > p {
+    margin: 10px 0 0;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .stockBody {
+    min-height: 178px;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+  .ring {
+    width: 126px;
+    height: 126px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(
+      #63bca2 var(--a),
+      var(--tint) var(--a) var(--b),
+      #e6ae76 var(--b)
+    );
+  }
+  .ring div {
+    display: grid;
+    align-content: center;
+    text-align: center;
+    width: 102px;
+    height: 102px;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--sub);
+    font-size: 11px;
+  }
+  .ring strong {
+    font: 500 27px Inter;
+    color: var(--ink);
+  }
+  .stockBody p {
+    gap: 7px;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .stockBody p:before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #63bca2;
+    border-radius: 50%;
+  }
+  .stockBody p:nth-child(2):before {
+    background: var(--tint);
+  }
+  .stockBody p:nth-child(3):before {
+    background: #e6ae76;
+  }
+  .stockBody b {
+    margin-left: auto;
+    padding-left: 6px;
+    color: var(--ink);
+  }
+  .recent > p {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media screen and (max-width: 970px) {
+  .admin .studio aside {
+    padding: 14px;
+  }
+  .admin .studio aside small,
+  .admin .studio nav span {
+    display: none;
+  }
+  .admin .studio aside nav {
+    gap: 6px;
+  }
+  .admin .studio main {
+    padding: 0 16px 45px;
+  }
+  .businessGrid {
+    grid-template-columns: 1fr;
+  }
+  .privateGrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .privateGrid nav {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .privateGrid nav hr {
+    display: none;
+  }
+}
+@media screen and (max-width: 700px) {
+  .figures {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .figures > div {
+    padding: 13px;
+    font-size: 12px;
+  }
+  .figures i {
+    width: 25px;
+    height: 25px;
+  }
+  .figures i img {
+    width: 15px;
+    height: 15px;
+  }
+  .timebar {
+    align-items: start;
+    flex-direction: column;
+  }
+  .timebar form {
+    left: 0;
+  }
+  .admin .timebar button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .deskHead {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .admin .studio h1 {
+    font-size: 23px;
+  }
+  .admin .deskTitle button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .identity {
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 20px;
+  }
+  .seal {
+    width: 62px;
+    font-size: 26px;
+  }
+  .staff {
+    margin: 0;
+    font-size: 12px;
+  }
+  .maison {
+    margin-top: 12px;
+  }
+  .privatePanel form {
+    grid-template-columns: 1fr;
+  }
+  .privateTitle h2 {
+    font-size: 24px;
+  }
+  .privateGrid {
+    margin: 18px 0;
+  }
+}
+
+.maison .identity .staff {
+  color: #30231a;
+}
+.firstOrder .glyph {
+  margin: auto;
+}
+.maison .privateGrid nav a.selectedTab {
+  color: #f1ca9c;
+}
+.maison .privateGrid nav a {
+  font-weight: 400;
+}
