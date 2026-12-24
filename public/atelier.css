@@ -8,8 +8,8 @@
 .maison {
   max-width: 1190px;
   margin: auto;
-  --border: #eac89826;
-  --warm: #e6bc90;
+  --border: #e8d3a62e;
+  --warm: #e7c889;
 }
 .identity,
 .privateTitle,
@@ -22,7 +22,7 @@
 }
 .identity {
   background:
-    linear-gradient(90deg, #201916 3%, #201916ed 38%, #20191638),
+    linear-gradient(90deg, #101010 3%, #101010ed 38%, #10101038),
     url(/media/wood.webp) center 46% / cover;
   border: 1px solid var(--border);
   border-radius: 19px;
@@ -40,7 +40,7 @@
   font-size: 12px;
 }
 .seal {
-  border: 1px solid #dbb7897a;
+  border: 1px solid #e4c783a8;
   width: 86px;
   aspect-ratio: 1;
   display: grid;
@@ -48,14 +48,14 @@
   border-radius: 50%;
   font: 38px Bodoni;
   color: var(--warm);
-  background: #2b211b;
-  box-shadow: inset 0 0 0 5px #171311;
+  background: #211e17;
+  box-shadow: inset 0 0 0 5px #101010;
   flex: none;
 }
 .staff {
   margin-left: auto;
-  background: #f4e6d4;
-  color: #30231a;
+  background: #ecd3a0;
+  color: #20190b;
   border-radius: 30px;
   padding: 12px 20px;
   font-size: 13px;
@@ -76,7 +76,7 @@
 .privateGrid nav button {
   justify-content: flex-start;
   border: 0;
-  color: #d4c8bc;
+  color: #ddd5c5;
   font-size: 14px;
   padding: 13px 16px;
   border-radius: 9px;
@@ -94,11 +94,11 @@
 .privateGrid nav a:hover,
 .privateGrid nav button:hover {
   color: var(--warm);
-  background: #2b211c;
+  background: #2b261c;
 }
 .privatePanel {
   padding: 28px 4%;
-  background: #161311;
+  background: #161615;
   border: 1px solid var(--border);
   border-radius: 16px;
   min-height: 390px;
@@ -113,7 +113,7 @@
   margin: 0;
 }
 .privateTitle span {
-  background: #30261f;
+  background: #342c1e;
   color: var(--warm);
   border-radius: 20px;
   padding: 3px 10px;
@@ -134,7 +134,7 @@
 }
 .privatePanel p {
   font-size: 14px;
-  color: #bcafa4;
+  color: #c7c0b3;
   margin: 8px 0 22px;
 }
 .privatePanel :is(.button, button, input, textarea) {
@@ -167,38 +167,38 @@
 }
 @media screen {
   body.admin {
-    --bg: #13141b;
-    --surface: #1d1e28;
-    --line: #30323e;
-    --ink: #f4f2fc;
-    --sub: #b0b1c2;
-    --gold: #c1adff;
-    --accent: #bba3ff;
-    --base: #241d39;
-    --soft: #343049;
-    --tint: #b79ae9;
+    --bg: #0d0d0e;
+    --surface: #191918;
+    --line: #35332f;
+    --ink: #faf6ec;
+    --sub: #c7bfae;
+    --gold: #e4c486;
+    --accent: #e2c181;
+    --base: #191409;
+    --soft: #383024;
+    --tint: #d5b87f;
   }
   body.admin.light {
-    --bg: #f6f6fa;
+    --bg: #f7f5ef;
     --surface: white;
-    --ink: #201e32;
-    --line: #e6e6ee;
-    --sub: #68697e;
-    --gold: #665098;
-    --accent: #32294d;
+    --ink: #201d17;
+    --line: #e4dfd2;
+    --sub: #696052;
+    --gold: #795715;
+    --accent: #252017;
     --base: #fff;
-    --soft: #f0edfc;
-    --tint: #9676db;
+    --soft: #f3e9d3;
+    --tint: #bf9650;
   }
   .admin .studio {
     grid-template-columns: 218px minmax(0, 1fr);
   }
   .admin .studio aside {
-    background: linear-gradient(165deg, #26213a, #171722 66%);
-    color: #faf7ff;
+    background: linear-gradient(165deg, #191815, #09090a 66%);
+    color: #fff7e7;
     padding: 26px 14px;
     scrollbar-width: thin;
-    scrollbar-color: #46415a transparent;
+    scrollbar-color: #4a4336 transparent;
   }
   .admin .studio aside .brand {
     font-size: 17px;
@@ -208,7 +208,7 @@
   .admin .studio aside small {
     display: block;
     margin: 6px 0 18px 11px;
-    color: #b6a6de;
+    color: #e4c284;
     font-size: 9px;
   }
   .admin .studio nav {
@@ -219,12 +219,12 @@
     text-transform: uppercase;
     font-size: 9px;
     letter-spacing: 0.16em;
-    color: #a9a3bd;
+    color: #bdb39e;
   }
   .admin .studio aside nav a {
     font-weight: 400;
     font-size: 12.5px;
-    color: #d5d3e4;
+    color: #e3ded3;
     padding: 9px 12px;
   }
   .admin .studio aside nav a img {
@@ -238,8 +238,8 @@
     color: white;
   }
   .admin .studio aside nav a.active {
-    background: #d7cafb;
-    color: #282239;
+    background: #edd6a6;
+    color: #20190d;
     font-weight: 600;
   }
   .admin .studio aside nav a.active img {
@@ -383,7 +383,7 @@
     grid-row: 1;
     width: 33px;
     height: 33px;
-    background: #dcd1fd;
+    background: #dfbd78;
     border-radius: 10px;
     display: grid;
     place-items: center;
@@ -393,13 +393,13 @@
     opacity: 0.75;
   }
   .figures > div:nth-child(2) i {
-    background: #b9e6dc;
+    background: #f0e3c9;
   }
   .figures > div:nth-child(3) i {
-    background: #ccdefc;
+    background: #d6c6a8;
   }
   .figures > div:nth-child(4) i {
-    background: #f4d6b7;
+    background: #edd09d;
   }
   .businessGrid {
     grid-template-columns: 1.45fr 1fr;
@@ -459,9 +459,9 @@
     place-items: center;
     border-radius: 50%;
     background: conic-gradient(
-      #63bca2 var(--a),
+      #93703c var(--a),
       var(--tint) var(--a) var(--b),
-      #e6ae76 var(--b)
+      #efe4cf var(--b)
     );
   }
   .ring div {
@@ -488,14 +488,14 @@
     content: "";
     width: 7px;
     height: 7px;
-    background: #63bca2;
+    background: #93703c;
     border-radius: 50%;
   }
   .stockBody p:nth-child(2):before {
     background: var(--tint);
   }
   .stockBody p:nth-child(3):before {
-    background: #e6ae76;
+    background: #efe4cf;
   }
   .stockBody b {
     margin-left: auto;
@@ -604,14 +604,39 @@
 }
 
 .maison .identity .staff {
-  color: #30231a;
+  color: #20190b;
 }
 .firstOrder .glyph {
   margin: auto;
 }
 .maison .privateGrid nav a.selectedTab {
-  color: #f1ca9c;
+  color: #efd39c;
 }
 .maison .privateGrid nav a {
   font-weight: 400;
+}
+
+@media screen {
+  body:has(.maison) {
+    --bg: #0d0d0e;
+    --surface: #191918;
+    --ink: #faf6ec;
+    --sub: #c7bfae;
+    --gold: #e2c181;
+    --line: #413b30;
+  }
+  .maison .privatePanel .gold {
+    background: #e2c181;
+    border-color: #e2c181;
+    color: #191409;
+  }
+  .maison .identity .staff:hover, .maison .privatePanel .gold:hover {
+    background: #f3dfb8;
+  }
+  .admin .badge.live { background: var(--soft); color: var(--gold); }
+  .admin dialog::backdrop { background: #080705b3; }
+  .admin .chart button { background: var(--tint); }
+  .admin .studio aside nav a.active { border-color: #edd6a6; }
+  .admin .studio aside nav a:hover:not(.active) { color: #f3dfb8; }
+  .admin .studio aside nav a.active:hover { color: #20190d; }
 }

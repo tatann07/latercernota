@@ -944,7 +944,7 @@ async function render(scroll = true) {
     }
     if (rev !== version) return;
     document.body.className = A
-      ? "admin " + (read("light", true) ? "light" : "")
+      ? "admin " + (read("light", false) ? "light" : "")
       : "";
     if (A) app.innerHTML = adminPage();
     else {

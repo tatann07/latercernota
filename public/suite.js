@@ -1310,7 +1310,7 @@ async function adminClick(a, v) {
       break;
     }
     case "light":
-      save("light", !read("light", true));
+      save("light", !read("light", false));
       document.body.classList.toggle("light");
       break;
     case "new":
