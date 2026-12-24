@@ -157,6 +157,12 @@ function product(d, b, actor) {
   let sku = str(b.sku).toUpperCase();
   check(/^[A-Z0-9_-]{1,40}$/.test(sku), "SKU no válido");
   let p = d.products.find((x) => x.sku === sku);
+  if (b.intent === "new") check(!p, "El SKU ya existe. Usa otro código.");
+  if (b.intent === "edit")
+    check(
+      p && p.stock === Number(b.initialStock),
+      "El inventario cambió. Vuelve a abrir la ficha.",
+    );
   let v = fields(
     b,
     "name brand type gender family top heart base season occasion intensity duration image gallery concentration description group projection trail status barcode supplier seo lot",
@@ -185,6 +191,10 @@ function product(d, b, actor) {
     d.products.unshift(p);
   }
   Object.assign(p, v);
+  if (b.intent) {
+    check(b.stock !== "" || !p.stock, "Para retirar existencias, escribe 0.");
+    p.pendingStock = b.stock === "";
+  }
   if (b.stock !== undefined && b.stock !== "") {
     let n = integer(b.stock) - p.stock;
     if (n) move(d, p, n, "Alta o edición", actor, v.lot);
@@ -221,6 +231,16 @@ export function mutate(d, u, b) {
     d[key].unshift({ id: id(), date: now(), ...o });
   }
   switch (action) {
+    case "visibility": {
+      gate("productos");
+      const item = d.products.find((x) => x.sku === b.sku);
+      check(
+        item && ["Publicado", "Archivado"].includes(b.status),
+        "Producto no válido",
+      );
+      item.status = b.status;
+      break;
+    }
     case "product":
     case "import":
       gate("productos");

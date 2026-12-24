@@ -138,20 +138,26 @@ async function save(run, old, d) {
         await run("DELETE FROM " + tables[i].name + " WHERE clave=?", [key]);
   for (let [i, t] of tables.entries()) {
     let cols = ["clave", "posicion", ...t.fields.map(col), "datos"];
+    const fresh = [...next[i]]
+      .filter(([key]) => !prior[i].has(key))
+      .map(([, row]) => row);
+    for (let j = 0; j < fresh.length; j += 40) {
+      const batch = fresh.slice(j, j + 40);
+      const slot = "(" + cols.map(() => "?").join(",") + ")";
+      await run(
+        "INSERT INTO " +
+          t.name +
+          " (" +
+          cols.join(",") +
+          ") VALUES " +
+          batch.map(() => slot).join(","),
+        batch.flat(),
+      );
+    }
     for (let [key, row] of next[i]) {
       let prev = prior[i].get(key);
-      if (!prev)
-        await run(
-          "INSERT INTO " +
-            t.name +
-            " (" +
-            cols.join(",") +
-            ") VALUES (" +
-            cols.map(() => "?").join(",") +
-            ")",
-          row,
-        );
-      else if (prev.at(-1) !== row.at(-1) || prev[1] !== row[1])
+      if (!prev) continue;
+      if (prev.at(-1) !== row.at(-1) || prev[1] !== row[1])
         await run(
           "UPDATE " +
             t.name +

@@ -237,6 +237,7 @@ export function move(d, p, delta, reason, actor, lot = "") {
     "No hay suficientes unidades libres de " + p.sku,
   );
   p.stock = integer(p.stock + delta);
+  p.pendingStock = false;
   d.moves.unshift({
     date: now(),
     sku: p.sku,

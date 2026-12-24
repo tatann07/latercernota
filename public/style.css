@@ -1046,3 +1046,449 @@ td button {
 .dashboard-note {
   max-width: 75ch;
 }
+
+/* Administración */
+@media screen {
+  body.admin {
+    --surface: #242422;
+    --bg: #191918;
+    --gold: #dfb885;
+    --line: #413f3a;
+    --sub: #c8c3ba;
+    --ink: #f7f4ed;
+    font-size: 14px;
+  }
+  body.admin.light {
+    --bg: #f6f6f3;
+    --surface: #fff;
+    --ink: #232c29;
+    --line: #e4e5df;
+    --gold: #805427;
+    --sub: #646c68;
+    color-scheme: light;
+  }
+  .admin .suite {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+  .admin aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: auto;
+    border-right: 1px solid var(--line);
+    padding: 30px 16px;
+  }
+  .admin aside .brand,
+  .admin aside small {
+    margin-left: 12px;
+  }
+  .admin aside small {
+    font-size: 10px;
+    margin-bottom: 26px;
+  }
+  .admin aside nav {
+    display: grid;
+    gap: 3px;
+  }
+  .admin aside nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .admin aside nav img {
+    width: 17px;
+    height: 17px;
+    opacity: 0.75;
+    filter: invert(1);
+  }
+  .admin.light aside nav a:not(.active) img {
+    filter: none;
+  }
+  .admin aside nav a.active,
+  .admin button.gold {
+    background: #21483d;
+    color: white;
+    border-color: #21483d;
+    font-weight: 500;
+  }
+  .admin aside nav a.active img {
+    filter: invert(1);
+    opacity: 1;
+  }
+  .admin aside button {
+    margin-top: 18px;
+  }
+  .admin .suite main {
+    padding: 0 clamp(18px, 3.5vw, 62px) 72px;
+    max-width: 1610px;
+    width: 100%;
+    margin: auto;
+    margin-top: 0;
+  }
+  .admin main > .row:first-child {
+    border-bottom: 1px solid var(--line);
+    min-height: 72px;
+    font-size: 13px;
+    gap: 18px;
+  }
+  .admin main > .row:first-child small {
+    margin-right: auto;
+  }
+  .admin h1 {
+    font:
+      500 clamp(32px, 3.3vw, 52px)/1.16 Bodoni,
+      serif;
+    letter-spacing: -0.04em;
+    margin: 32px 0 14px;
+  }
+  .admin h2 {
+    font-size: 30px;
+  }
+  .admin h3 {
+    font: 500 18px/1.4 Inter;
+    margin: 24px 0 14px;
+  }
+  .admin small {
+    letter-spacing: 0.12em;
+    font-size: 10px;
+  }
+  .admin button,
+  .admin input,
+  .admin textarea,
+  .admin select {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    font: inherit;
+    padding: 10px 13px;
+    min-width: 0;
+  }
+  .admin button {
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .admin button.plain {
+    border-color: transparent;
+    background: none;
+    color: var(--sub);
+  }
+  .admin button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .admin button.gold:hover {
+    background: #306151;
+    color: white;
+  }
+  .admin label {
+    font-size: 12px;
+    color: var(--sub);
+    min-width: 0;
+    letter-spacing: 0;
+  }
+  .admin input,
+  .admin select,
+  .admin textarea {
+    font-size: 14px;
+    width: 100%;
+    margin: 6px 0 0;
+  }
+  .admin input[type="checkbox"],
+  .admin input[type="radio"] {
+    width: auto;
+  }
+  .admin :is(input, select, textarea):focus {
+    outline: 2px solid #a78c5d;
+    outline-offset: 1px;
+  }
+  .admin :is(.panel, .scroll, details, .catalogFilters) {
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 20px;
+    box-shadow: 0 3px 8px #26241504;
+  }
+  .admin details {
+    margin: 12px 0;
+    padding: 15px 18px;
+  }
+  .admin summary {
+    font: 500 14px Inter;
+    color: var(--ink);
+    padding: 4px 0;
+  }
+  .admin .scroll {
+    padding: 0;
+    overflow: auto;
+    margin: 18px 0;
+  }
+  .admin table {
+    font-size: 13px;
+    margin: 0;
+    width: 100%;
+  }
+  .admin th,
+  .admin td {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 15px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .admin th {
+    font: 500 12px Inter;
+    letter-spacing: 0.02em;
+    background: var(--bg);
+    color: var(--sub);
+    text-transform: none;
+  }
+  .admin tbody tr:last-child td {
+    border: 0;
+  }
+  .admin tbody tr:hover {
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+  .admin .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  }
+  .admin .tiles small {
+    color: var(--sub);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .admin .tiles h3 {
+    margin: 12px 0 0;
+    font: 500 26px Inter;
+    letter-spacing: -0.04em;
+  }
+  .admin .chart {
+    height: 160px;
+    color: var(--sub);
+    background: repeating-linear-gradient(
+      transparent 0 39px,
+      var(--line) 39px 40px
+    );
+  }
+  .admin .chart button {
+    background: #678477;
+    padding: 0;
+    min-height: 1px;
+    border: none;
+  }
+  .catalogTop,
+  .pager,
+  .actions,
+  .productCell,
+  .photoEdit,
+  .saveBar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .catalogTop,
+  .pager {
+    justify-content: space-between;
+    color: var(--sub);
+    font-size: 13px;
+    margin: 12px 0 22px;
+    flex-wrap: wrap;
+  }
+  .catalogTop a {
+    color: var(--gold);
+  }
+  .admin .catalogFilters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+  }
+  .catalogFilters label {
+    margin: 0;
+  }
+  .admin .catalogFilters :is(button, input, select) {
+    height: 42px;
+  }
+  .productCell {
+    min-width: 245px;
+    white-space: normal;
+  }
+  .productCell img {
+    width: 44px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 7px;
+  }
+  .productCell span {
+    display: block;
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 4px;
+  }
+  .badge {
+    background: var(--bg);
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+  }
+  .badge.live {
+    background: #e3f1e8;
+    color: #25604a;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .actions button {
+    padding: 7px 9px;
+  }
+  .pager button {
+    margin-left: 6px;
+  }
+  .admin dialog {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .admin dialog.wide {
+    width: min(720px, 95vw);
+    max-height: 92dvh;
+  }
+  .admin dialog::backdrop {
+    background: #10221fa1;
+    backdrop-filter: blur(4px);
+  }
+  .admin .editorForm {
+    max-width: none;
+    display: block;
+    margin: 0;
+  }
+  .photoEdit {
+    padding: 14px;
+    background: var(--bg);
+    border-radius: 12px;
+    margin-bottom: 18px;
+  }
+  .photoEdit img {
+    width: 78px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .photoEdit div {
+    min-width: 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .editorForm label {
+    display: block;
+    margin: 6px 0;
+  }
+  .saveBar {
+    position: sticky;
+    bottom: -28px;
+    justify-content: flex-end;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 16px 0 22px;
+  }
+  @media (max-width: 970px) {
+    .admin .suite {
+      display: block;
+    }
+    .admin .suite aside {
+      position: static;
+      height: auto;
+      min-height: 0;
+      padding: 14px;
+      display: block;
+    }
+    .admin aside nav {
+      display: flex;
+      overflow: auto;
+      margin-top: 12px;
+    }
+    .admin aside button {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      margin: 0;
+    }
+    .admin aside small {
+      display: none;
+    }
+    .admin .catalogFilters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .admin main > .row:first-child {
+      min-height: 52px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin .suite h1 {
+      font-size: 34px;
+      margin: 18px 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .admin .pair,
+    .admin .catalogFilters {
+      grid-template-columns: 1fr;
+    }
+    .admin .suite main,
+    .admin dialog {
+      padding: 16px;
+    }
+    .admin .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .admin .tiles .panel {
+      padding: 14px;
+    }
+    .admin .tiles h3 {
+      font-size: 20px;
+    }
+    .admin .catalogFilters + .scroll :is(table, tbody, tr, td) {
+      display: block;
+      min-width: 0;
+    }
+    .admin .catalogFilters + .scroll thead {
+      display: none;
+    }
+    .admin .catalogFilters + .scroll td {
+      padding: 7px 12px;
+      border: 0;
+    }
+    .admin .catalogFilters + .scroll td:nth-child(n + 2):nth-child(-n + 4) {
+      display: inline-block;
+      font-size: 12px;
+    }
+    .admin .catalogFilters + .scroll tr {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin .saveBar {
+      bottom: -16px;
+    }
+  }
+}
+
+@media screen and (max-width: 970px) {
+  .admin .suite aside button.plain {
+    margin: 0;
+    top: 5px;
+    right: 10px;
+    min-height: 32px;
+    padding: 4px 6px;
+  }
+}

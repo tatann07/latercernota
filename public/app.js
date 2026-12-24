@@ -140,14 +140,21 @@ function header() {
   return `<header>${util("menu", "menu", "Menú")}${brand}<nav>${link("catalogo", "Perfumes")}${link("marcas", "Marcas")}${btn("menu", "Colecciones", "", "plain")}${link("asistente", "Asistente olfativo")}</nav><div class="tools">${util("search", "search", "Buscar")}${util("account", "user-round", "Cuenta")}${util("fav", "heart", "Favoritos")}${util("cart", "shopping-bag", "Bolsa")}<sup id="count">${cart.reduce((a, x) => a + x.qty, 0) || ""}</sup></div></header>`;
 }
 function menu() {
-  return `<h2>Colecciones</h2><div class="links">${link("inicio", "Inicio")}${link("catalogo", "Todos los perfumes")}${link("marcas", "Marcas")}${["Hombre", "Mujer", "Unisex"].map((v) => filterLink("gender", v)).join("")}${["Árabe", "Nicho", "Diseñador"].map((v) => filterLink("type", v)).join("")}${filterLink("sort", "Novedades")}${link("asistente", "Asistente olfativo")}${link("regalo", "Buscar un regalo")}${link("comparar", "Comparador")}${link("favoritos", "Favoritos")}${link("armario", "Mi armario")}${link("cuenta", "Mi cuenta")}</div>${P[0] ? link("producto/" + P[0].sku, photo(P[0]) + e(P[0].name)) : ""}`;
+  return `<h2>Colecciones</h2><div class="links">${link("inicio", "Inicio")}${link("catalogo", "Todos los perfumes")}${link("marcas", "Marcas")}${["Hombre", "Mujer", "Unisex"].map((v) => filterLink("gender", v)).join("")}${unique(
+    P,
+    "type",
+  )
+    .map((v) => filterLink("type", v))
+    .join(
+      "",
+    )}${filterLink("sort", "Novedades")}${link("asistente", "Asistente olfativo")}${link("regalo", "Buscar un regalo")}${link("comparar", "Comparador")}${link("favoritos", "Favoritos")}${link("armario", "Mi armario")}${link("cuenta", "Mi cuenta")}</div>${P[0] ? link("producto/" + P[0].sku, photo(P[0]) + e(P[0].name)) : ""}`;
 }
 function footer() {
   return `<footer>${brand}<div class="wrap">${link("cuenta", "Mi cuenta")}${link("pedido", "Seguimiento de pedidos")}${link("info", "Envíos, devoluciones y privacidad")}${link("regalo", "Regalos")}${btn("metrics", "Privacidad de uso", "", "plain")}${C.phone ? `<a href="https://wa.me/${C.phone.replace(/\D/g, "")}">WhatsApp</a>` : ""}${C.email ? `<a href="mailto:${e(C.email)}">${e(C.email)}</a>` : ""}${C.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(C.instagram.replace("@", ""))}">Instagram</a>` : ""}${U?.role ? link("admin", "Business Suite") : ""}</div><p>${S.config.demo ? "Catálogo de demostración · Productos y precios ilustrativos · " : ""}© LA TERCER NOTA</p></footer>`;
 }
 function cards(list, full = true) {
   return list.length
-    ? `<div class="cards">${list.map((p) => `<article><div class="shot">${link("producto/" + p.sku, photo(p))}${btn("favorites", icon("heart") + '<span class="sr">Favorito</span>', p.sku, "heart " + (U?.favorites.includes(p.sku) ? "on" : ""))}</div><small>${e(p.brand)}</small>${link("producto/" + p.sku, "<h3>" + e(p.name) + "</h3>")}<p>${e(p.concentration)} · ${p.ml} ml · ${e(p.family)}</p><div class="row"><strong>${p.promo ? "<del>" + money(p.price) + "</del> " : ""}${money(price(p))} MXN</strong><span>${p.available ? "Disponible" : "Agotado"}</span></div>${full ? `<div class="wrap">${btn(p.available ? "add" : "alert", p.available ? "Añadir a la bolsa" : "Avisarme", p.sku)}${btn("compare", compare.includes(p.sku) ? "✓ Comparado" : "+ Comparar", p.sku, "plain")}</div>` : ""}</article>`).join("")}</div>`
+    ? `<div class="cards">${list.map((p) => `<article><div class="shot">${link("producto/" + p.sku, photo(p))}${btn("favorites", icon("heart") + '<span class="sr">Favorito</span>', p.sku, "heart " + (U?.favorites.includes(p.sku) ? "on" : ""))}</div><small>${e(p.brand)}</small>${link("producto/" + p.sku, "<h3>" + e(p.name) + "</h3>")}<p>${e(p.concentration)} · ${p.ml} ml · ${e(p.family || p.gender)}</p><div class="row"><strong>${p.promo ? "<del>" + money(p.price) + "</del> " : ""}${money(price(p))} MXN</strong><span>${p.pendingStock ? "Por confirmar" : p.available ? "Disponible" : "Agotado"}</span></div>${full ? `<div class="wrap">${btn(p.available ? "add" : "alert", p.available ? "Añadir a la bolsa" : "Avisarme", p.sku)}${btn("compare", compare.includes(p.sku) ? "✓ Comparado" : "+ Comparar", p.sku, "plain")}</div>` : ""}</article>`).join("")}</div>`
     : empty();
 }
 function hero(c) {
@@ -165,21 +172,7 @@ function home() {
       .filter((p) => p?.available);
   let parts = {
     Curaduría: () =>
-      `<small>01 / CURADURÍA</small><h2>Perfumes con carácter</h2><div class="trip">${["wood", "flower", "spice"].map((v, i) => `<a href="#catalogo/family/${["Amaderado", "Floral", "Especiado"][i]}"><img src="/media/${v}.webp" alt=""><h3>${["Amaderados", "Florales", "Especiados"][i]}</h3></a>`).join("")}</div><details><summary>Explorar los ingredientes</summary><div class="gridNote">${[
-        ...new Set(
-          P.flatMap((p) =>
-            [p.top, p.heart, p.base]
-              .join(",")
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean),
-          ),
-        ),
-      ]
-        .map((v) => filterLink("q", v))
-        .join(
-          "",
-        )}</div></details>${cards(features.length ? features : g.slice(0, 3), false)}`,
+      `<small>01 / CURADURÍA</small><h2>Perfumes con carácter</h2><div class="trip">${["wood", "flower", "spice"].map((v, i) => `<a href="#catalogo/gender/${["Hombre", "Mujer", "Unisex"][i]}"><img src="/media/${v}.webp" alt=""><h3>${["Hombres", "Damas", "Unisex"][i]}</h3></a>`).join("")}</div>${cards(features.length ? features : g.slice(0, 3), false)}`,
     Novedades: () =>
       `<div class="row"><h2>Nuevos lanzamientos</h2>${link("catalogo", "Ver catálogo ↗")}</div>${cards(
         g
@@ -278,6 +271,8 @@ function matches(p, q) {
       p.name,
       p.brand,
       p.type,
+      p.ml,
+      p.concentration,
       p.family,
       p.top,
       p.heart,
@@ -342,7 +337,20 @@ function results() {
               : 0,
   );
   a = groups(a);
-  $("#list").innerHTML = cards(a);
+  let count = 24;
+  function drawCatalog() {
+    $("#list").innerHTML =
+      cards(a.slice(0, count)) +
+      (count < a.length
+        ? '<button id="morePerfumes">Ver más perfumes</button>'
+        : "");
+    if (count < a.length)
+      $("#morePerfumes").onclick = () => {
+        count += 24;
+        drawCatalog();
+      };
+  }
+  drawCatalog();
   $("#results").textContent = a.length + " fragancias";
   clearTimeout(delay);
   if (q.q)
@@ -371,7 +379,7 @@ function product(p) {
     ],
     r = S.reviews.filter((x) => x.sku === p.sku);
   let similar = groups(
-    P.filter((x) => x.group !== p.group && x.available),
+    P.filter((x) => x.group !== p.group && (x.available || x.pendingStock)),
   ).sort(
     (a, b) =>
       score(b, [p.family, p.intensity, p.base]) -
@@ -389,7 +397,7 @@ function product(p) {
     )
     .join(
       "",
-    )}</div><p>${p.available} disponibles · ${e(p.family)} · ${e(p.gender)}</p>${p.available ? `<div class="wrap"><input id="qty" type="number" min="1" max="${p.available}" value="1" aria-label="Cantidad">${btn("add", "Añadir a la bolsa ↗", p.sku, "gold")}${btn("now", "Comprar ahora", p.sku)}</div>` : ""}<div class="wrap">${[
+    )}</div><p>${p.pendingStock ? "Disponibilidad por confirmar" : p.available + " disponibles"} · ${e(p.family || p.type)} · ${e(p.gender)}</p>${p.available ? `<div class="wrap"><input id="qty" type="number" min="1" max="${p.available}" value="1" aria-label="Cantidad">${btn("add", "Añadir a la bolsa ↗", p.sku, "gold")}${btn("now", "Comprar ahora", p.sku)}</div>` : ""}<div class="wrap">${[
     ["favorites", "♡ Favoritos"],
     ["closet", "Mi armario"],
     ["alert", "Alertas de precio y stock"],
@@ -413,23 +421,27 @@ function product(p) {
     )
     .join(
       "",
-    )}</div><details><summary>Autenticidad, envíos y devoluciones</summary><p>${e(C.policies)}</p></details></div></div><section><small>ARQUITECTURA DEL PERFUME</small><h2>Pirámide olfativa</h2><div class="trip">${[
-    "Salida",
-    "Corazón",
-    "Fondo",
-  ]
-    .map(
-      (l, i) =>
-        `<div class="panel"><small>0${i + 1} / ${l}</small>${p[
-          ["top", "heart", "base"][i]
+    )}</div><details><summary>Autenticidad, envíos y devoluciones</summary><p>${e(C.policies)}</p></details></div></div><section>${
+    p.top || p.heart || p.base
+      ? `<small>ARQUITECTURA DEL PERFUME</small><h2>Pirámide olfativa</h2><div class="trip">${[
+          "Salida",
+          "Corazón",
+          "Fondo",
         ]
-          .split(",")
-          .map((x) => filterLink("q", x.trim()))
-          .join(" · ")}</div>`,
-    )
-    .join(
-      "",
-    )}</div><p>${e(p.season)} · ${e(p.occasion)} · Intensidad ${e(p.intensity)}</p><p>Estimaciones subjetivas · Duración ${e(p.duration)} · Proyección ${e(p.projection)} · Estela ${e(p.trail)}</p><h3>Opiniones verificadas</h3>${reviews(r) || "<p>Aún no hay opiniones.</p>"}${U?.orders.some((o) => o.status === "Entregado" && o.items.some((l) => l.sku === p.sku)) ? form("review", hidden("sku", p.sku) + pick("stars", "Estrellas", [5, 4, 3, 2, 1]) + field("text", "Opinión"), "Publicar opinión") : ""}</section><h2>También te puede gustar</h2>${cards(similar.slice(0, 3))}`;
+          .map(
+            (l, i) =>
+              `<div class="panel"><small>0${i + 1} / ${l}</small>${p[
+                ["top", "heart", "base"][i]
+              ]
+                .split(",")
+                .map((x) => filterLink("q", x.trim()))
+                .join(" · ")}</div>`,
+          )
+          .join(
+            "",
+          )}</div><p>${e(p.season)} · ${e(p.occasion)} · Intensidad ${e(p.intensity)}</p><p>Estimaciones subjetivas · Duración ${e(p.duration)} · Proyección ${e(p.projection)} · Estela ${e(p.trail)}</p>`
+      : ""
+  }<h3>Opiniones verificadas</h3>${reviews(r) || "<p>Aún no hay opiniones.</p>"}${U?.orders.some((o) => o.status === "Entregado" && o.items.some((l) => l.sku === p.sku)) ? form("review", hidden("sku", p.sku) + pick("stars", "Estrellas", [5, 4, 3, 2, 1]) + field("text", "Opinión"), "Publicar opinión") : ""}</section><h2>También te puede gustar</h2>${cards(similar.slice(0, 3))}`;
 }
 
 function score(p, answers) {
@@ -479,9 +491,9 @@ function finder() {
   };
   let a = quiz.map((v) => (Object.hasOwn(map, v) ? map[v] : v));
   let picks = groups(
-    P.filter((p) => p.available && (!+a[3] || price(p) <= +a[3])).sort(
-      (x, y) => score(y, a) - score(x, a),
-    ),
+    P.filter(
+      (p) => (p.available || p.pendingStock) && (!+a[3] || price(p) <= +a[3]),
+    ).sort((x, y) => score(y, a) - score(x, a)),
   ).slice(0, 3);
   save(
     "picks",
@@ -492,7 +504,7 @@ function finder() {
     picks
       .map(
         (p) =>
-          `<p>${e(p.name)} · ${e([...new Set(a.filter((v, i) => i !== 3 && v && score(p, [v])))].join(" · ") || "Alternativa disponible dentro de tu selección")} · ${money(price(p))}</p>`,
+          `<p>${e(p.name)} · ${e([...new Set(a.filter((v, i) => i !== 3 && v && score(p, [v])))].join(" · ") || "Alternativa dentro de tu selección")} · ${money(price(p))}</p>`,
       )
       .join("") +
     cards(picks) +
@@ -819,7 +831,8 @@ async function render(scroll = true) {
           ? { [arg]: extra }
           : {};
     if (route === "admin" && scroll && old !== "admin") {
-      query = "";
+      query = house = visibility = "";
+      pageNumber = 1;
       segment = "";
     }
     if (route === "admin" && U?.role) A = await api("admin");
@@ -842,7 +855,7 @@ async function render(scroll = true) {
     }
     if (rev !== version) return;
     document.body.className = A
-      ? "admin " + (read("light", false) ? "light" : "")
+      ? "admin " + (read("light", true) ? "light" : "")
       : "";
     if (A) app.innerHTML = adminPage();
     else {

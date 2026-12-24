@@ -1,5 +1,5 @@
 const labels = {
-  panel: "Resumen ejecutivo",
+  panel: "Vista general",
   productos: "Productos",
   inventario: "Inventario",
   pedidos: "Pedidos",
@@ -306,7 +306,11 @@ function dashboard(k) {
     ["Pendientes", orders.filter((x) => x.status === "Pago pendiente").length],
     ["Enviados", orders.filter((x) => x.status === "Enviado").length],
     ["Inventario", money(stock)],
-    ["Agotados", A.products.filter((x) => !x.available).length],
+    ["Por confirmar", A.products.filter((x) => x.pendingStock).length],
+    [
+      "Agotados",
+      A.products.filter((x) => !x.pendingStock && !x.available).length,
+    ],
     [
       "Stock bajo",
       A.products.filter((x) => x.available && x.available <= x.low).length,
@@ -326,6 +330,42 @@ function dashboard(k) {
         ]
       : []),
   ]);
+  if (k === "panel")
+    return (
+      '<div class="catalogTop">' +
+      link("admin/pedidos", "Consultar pedidos →") +
+      (A.modules.includes("productos")
+        ? link("admin/productos", "Gestionar productos →")
+        : "") +
+      "</div>" +
+      filter +
+      tiles([
+        ["Ingresos", money(income)],
+        ["Pedidos", orders.length],
+        ["Ticket promedio", money(income / paid.length || 0)],
+        [
+          "En espera",
+          orders.filter((o) => o.status === "Pago pendiente").length,
+        ],
+      ]) +
+      '<section class="surface"><h3>Ventas del periodo</h3>' +
+      chart +
+      "</section><h3>Pedidos recientes</h3>" +
+      table(
+        ["Pedido", "Fecha", "Estado", "Total"],
+        orders
+          .slice(0, 6)
+          .map((o) => [o.id.slice(0, 8), dt(o.date), o.status, money(o.total)]),
+      ) +
+      toggleForm(
+        "Más indicadores y márgenes",
+        cards +
+          table(
+            ["Marca", "Margen"],
+            profits("brand").map(([l, v]) => [l, money(v)]),
+          ),
+      )
+    );
   let notes =
     "<p>Importes en MXN, no auditados. Ingresos = pedidos cobrados vigentes por fecha de pedido, con envío y descuentos. Bruta = ingresos menos costo histórico. Margen = bruta / ingresos. Neta estimada = bruta menos gastos registrados. Ticket = ingresos / pedidos cobrados. Inventario = existencias físicas × costo.</p>";
   if (k === "finanzas")
@@ -432,54 +472,183 @@ const pFields = {
 };
 const uploadField = (target = "image") =>
   `<label>Cargar fotografía<input type="file" accept="image/webp,image/png,image/jpeg" data-upload="${target}"></label>`;
+let pageNumber = 1,
+  visibility = "",
+  house = "";
 function editProduct(p) {
+  const editing = !!p.sku;
+  const fields = (keys) =>
+    keys
+      .split(" ")
+      .map((k) =>
+        field(
+          k,
+          pFields[k] + (k === "stock" ? " · vacío si se desconoce" : ""),
+          p.pendingStock && k === "stock" ? "" : (p[k] ?? ""),
+          ["ml", "price", "stock", "low", "promo", "cost"].includes(k)
+            ? "number"
+            : "text",
+          ["name", "brand", "price", "ml"].includes(k),
+        ),
+      )
+      .join("");
   modal(
-    "<h2>Ficha de producto</h2>" +
-      moduleForm(
+    "<small>CATÁLOGO</small><h2>" +
+      (editing ? "Editar producto" : "Nuevo producto") +
+      "</h2>" +
+      form(
         "product",
-        inputFields(pFields, p) +
+        hidden("intent", editing ? "edit" : "new") +
+          hidden("initialStock", p.stock) +
+          '<div class="photoEdit"><img id="preview" alt="Vista previa" src="' +
+          e(p.image || "/media/frasco.svg") +
+          '"><div>' +
           uploadField() +
-          uploadField("gallery") +
-          field("description", "Descripción", p.description, "textarea") +
+          "<small>JPG, PNG o WebP · hasta 3 MB</small></div></div>" +
+          '<div class="pair">' +
+          fields("name brand") +
+          (editing
+            ? hidden("sku", p.sku) +
+              '<label>SKU<input disabled value="' +
+              e(p.sku) +
+              '"></label>'
+            : field("sku", "SKU · automático si se deja vacío")) +
           pick(
             "status",
-            "Estado",
+            "Visibilidad",
             ["Borrador", "Publicado", "Archivado"],
             p.status,
-          ),
-        "Guardar producto",
+          ) +
+          fields("ml concentration price stock") +
+          pick(
+            "gender",
+            "Género",
+            [
+              "",
+              "Mujer",
+              "Hombre",
+              "Unisex",
+              ...[p.gender].filter(
+                (x) => x && !["Mujer", "Hombre", "Unisex"].includes(x),
+              ),
+            ],
+            p.gender,
+          ) +
+          fields("type") +
+          "</div>" +
+          field("description", "Descripción", p.description || "", "textarea") +
+          toggleForm(
+            "Precios e inventario",
+            '<div class="pair">' +
+              fields("promo cost low supplier barcode lot") +
+              "</div>",
+          ) +
+          toggleForm(
+            "Perfil olfativo",
+            '<div class="pair">' +
+              fields(
+                "family intensity top heart base duration season occasion projection trail",
+              ) +
+              "</div>",
+          ) +
+          toggleForm(
+            "Galería y variantes",
+            fields("image gallery") +
+              uploadField("gallery") +
+              fields("group seo"),
+          ) +
+          '<div class="saveBar">' +
+          btn("close", "Cancelar", "", "plain") +
+          '<button class="gold">Guardar producto</button></div>',
+        "",
+        "editorForm",
       ),
     true,
   );
 }
 function productsView() {
-  let a = A.products.filter((x) =>
-    norm(x.name + x.brand + x.sku).includes(norm(query)),
+  const all = A.products;
+  const filtered = all.filter(
+    (x) =>
+      (!visibility || x.status === visibility) &&
+      (!house || house === x.brand) &&
+      norm(
+        [x.brand, x.name, x.sku, x.gender, x.ml, x.concentration].join(" "),
+      ).includes(norm(query)),
   );
-  let cols = [...Object.keys(pFields), "description", "status"];
+  const pages = Math.max(1, Math.ceil(filtered.length / 20));
+  pageNumber = Math.min(pages, Math.max(1, pageNumber));
+  const a = filtered.slice((pageNumber - 1) * 20, pageNumber * 20);
+  const cols = [...Object.keys(pFields), "description", "status"];
   let view =
-    btn("new", "Nuevo producto ＋", "", "gold") +
+    '<div class="catalogTop"><span>' +
+    all.filter((x) => x.status === "Publicado").length +
+    " publicados　·　" +
+    all.filter((x) => x.status === "Borrador").length +
+    " borradores　·　" +
+    all.filter((x) => x.status === "Archivado").length +
+    " archivados</span>" +
+    btn("new", "＋ Nuevo producto", "", "gold") +
+    "</div>" +
     form(
       "query",
-      field("query", "Buscar por nombre, marca o SKU", query),
+      field("query", "Buscar por nombre, marca o SKU", query, "search") +
+        pick("house", "Marca", ["", ...unique(all, "brand").sort()], house) +
+        pick(
+          "visibility",
+          "Estado",
+          ["", "Publicado", "Borrador", "Archivado"],
+          visibility,
+        ),
       "Buscar",
-      "inline",
+      "catalogFilters",
     ) +
-    listing(
-      ["SKU", "Nombre", "Marca", "ml", "Disponible", "Venta", "Estado"],
+    table(
+      ["Producto", "Precio MXN", "Disponibilidad", "Estado", "Acciones"],
       a.map((p) => [
-        p.sku,
-        p.name,
-        p.brand,
-        p.ml,
-        p.available,
+        '<div class="productCell">' +
+          photo(p) +
+          "<div><b>" +
+          e(p.name) +
+          "</b><span>" +
+          e(
+            [p.brand, p.concentration, p.ml + " ml", p.sku]
+              .filter(Boolean)
+              .join(" · "),
+          ) +
+          "</span></div></div>",
         money(price(p)),
-        p.status,
+        p.pendingStock ? "Por confirmar" : p.available + " uds.",
+        '<span class="badge ' +
+          (p.status === "Publicado" ? "live" : "") +
+          '">' +
+          e(p.status) +
+          "</span>",
+        '<div class="actions">' +
+          btn("edit", "Editar", p.sku) +
+          btn("duplicate", "Duplicar", p.sku, "plain") +
+          btn(
+            "visibility",
+            p.status === "Archivado" ? "Publicar" : "Archivar",
+            p.sku,
+            "plain",
+          ) +
+          "</div>",
       ]),
-      (i) =>
-        btn("edit", "Editar", a[i].sku) +
-        btn("duplicate", "Duplicar", a[i].sku, "plain"),
-    );
+      true,
+    ) +
+    '<div class="pager"><span>' +
+    filtered.length +
+    " resultados　·　Página " +
+    pageNumber +
+    " de " +
+    pages +
+    "</span><div>" +
+    (pageNumber > 1 ? btn("pageProducts", "← Anterior", pageNumber - 1) : "") +
+    (pageNumber < pages
+      ? btn("pageProducts", "Siguiente →", pageNumber + 1)
+      : "") +
+    "</div></div>";
   report = [cols, ...A.products.map((p) => cols.map((k) => p[k] ?? ""))];
   return (
     view +
@@ -534,10 +703,10 @@ function inventory() {
       ],
       A.products.map((p) => [
         p.sku,
-        p.stock,
+        p.pendingStock ? "Por confirmar" : p.stock,
         p.stock - p.available,
         p.available,
-        p.available <= p.low ? 2 * p.low - p.available : "—",
+        !p.pendingStock && p.available <= p.low ? 2 * p.low - p.available : "—",
         money(p.stock * p.cost),
         p.sold,
       ]),
@@ -1040,7 +1209,7 @@ function adminPage() {
         ],
       ),
   };
-  return `<div class="suite"><aside>${brand}<small>BUSINESS SUITE</small><nav>${A.modules.map((v, i) => link("admin/" + v, String(i + 1).padStart(2, "0") + "　" + labels[v], k === v ? "active" : "")).join("")}</nav>${btn("light", "Cambiar tema", "", "plain")}</aside><main id="contenido"><div class="row"><small>${S.config.demo ? "DEMOSTRACIÓN · " : ""}${e(U.role)}</small>${link("cuenta", e(U.name) + " / Cuenta")}${link("inicio", "Ver tienda ↗")}</div><h1>${labels[k]}</h1>${views[k]()}</main></div>`;
+  return `<div class="suite"><aside>${brand}<small>BUSINESS SUITE</small><nav>${A.modules.map((v, i) => link("admin/" + v, '<img alt="" src="/icons/' + v + '.svg">' + labels[v], k === v ? "active" : "")).join("")}</nav>${btn("light", "Cambiar tema", "", "plain")}</aside><main id="contenido"><div class="row"><small>${S.config.demo ? "DEMOSTRACIÓN · " : ""}${e(U.role)}</small>${link("cuenta", e(U.name) + " / Cuenta")}${link("inicio", "Ver tienda ↗")}</div><h1>${labels[k]}</h1>${views[k]()}</main></div>`;
 }
 async function adminPost(b) {
   if (
@@ -1068,8 +1237,23 @@ async function adminPost(b) {
 async function adminClick(a, v) {
   let p = A.products?.find((p) => p.sku === v);
   switch (a) {
+    case "pageProducts":
+      pageNumber = +v;
+      $("#app").innerHTML = adminPage();
+      window.scrollTo(0, 0);
+      break;
+    case "visibility": {
+      const status = p.status === "Archivado" ? "Publicado" : "Archivado";
+      if (
+        confirm(
+          (status === "Publicado" ? "¿Publicar " : "¿Archivar ") + p.name + "?",
+        )
+      )
+        await adminPost({ action: "visibility", sku: p.sku, status });
+      break;
+    }
     case "light":
-      save("light", !read("light", false));
+      save("light", !read("light", true));
       document.body.classList.toggle("light");
       break;
     case "new":
@@ -1079,7 +1263,7 @@ async function adminClick(a, v) {
       editProduct(p);
       break;
     case "duplicate":
-      editProduct({ ...p, sku: "", stock: 0, status: "Borrador" });
+      editProduct({ ...p, sku: "", group: "", stock: 0, status: "Borrador" });
       break;
     case "label": {
       let o = A.orders.find((o) => o.id === v);
@@ -1246,8 +1430,12 @@ async function adminSubmit(a, b, f, submit) {
     return render(false);
   }
   if (a === "query" || a === "segment") {
-    if (a === "query") query = b.query;
-    else segment = b.segment;
+    if (a === "query") {
+      query = b.query;
+      house = b.house || "";
+      visibility = b.visibility || "";
+      pageNumber = 1;
+    } else segment = b.segment;
     return render(false);
   }
   if (a === "import") {
@@ -1258,12 +1446,23 @@ async function adminSubmit(a, b, f, submit) {
     }
     return;
   }
+  if (a === "product") {
+    b.sku =
+      b.sku.trim() || "LTN-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    b.group = b.group.trim() || b.sku;
+    b.image = b.image.trim() || "/media/frasco.svg";
+    if (b.intent === "new") {
+      pageNumber = 1;
+      query = house = visibility = "";
+    }
+  }
   await adminPost({ ...b, action: a === "cms" ? submit.value : a });
 }
 document.addEventListener("change", async (ev) => {
   let el = ev.target,
     k = el.dataset.upload;
   if (!k || !el.files[0]) return;
+  if (el.files[0].size > 3145728) return toast("El máximo es 3 MB");
   let data = new FormData();
   data.append("file", el.files[0]);
   try {
@@ -1271,6 +1470,7 @@ document.addEventListener("change", async (ev) => {
       input = el.form.elements[k];
     input.value =
       k === "gallery" && input.value ? input.value + "," + r.file : r.file;
+    if (k === "image" && $("#preview")) $("#preview").src = r.file;
     toast("Imagen cargada");
   } catch (err) {
     toast(err.message);
