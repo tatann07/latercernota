@@ -411,7 +411,12 @@ globalThis.NotaUI = (() => {
               !(p.top || p.heart || p.base)),
       )
       .slice(0, n);
-    if (!todo.length) throw Error("Sin fichas pendientes en esta selección");
+    if (!todo.length) {
+      $("#notaStatus").textContent = n === 1
+        ? selected ? "Esta ficha ya tiene una propuesta pendiente de revisión." : "Selecciona un perfume para investigar."
+        : "No quedan fichas incompletas sin propuesta.";
+      return;
+    }
     const stats = A.nota;
     if (!stats.connected || !stats.settings.enabled)
       throw Error("Primero conecta y activa OpenAI");
@@ -451,14 +456,13 @@ globalThis.NotaUI = (() => {
           if (!err.message.includes("citas verificables")) throw err;
           failed.push(p.sku);
         }
-        if (todo.length > 1 && !stop)
+        if (done + failed.length < todo.length && !stop)
           await new Promise((resolve) => setTimeout(resolve, 3000));
       }
     } finally {
       running = false;
       status.textContent =
-        done +
-        " propuestas guardadas. " +
+        (done === 1 ? "1 propuesta guardada. " : done + " propuestas guardadas. ") +
         (failed.length
           ? "Sin evidencia suficiente: " + failed.join(", ")
           : "") +
@@ -742,6 +746,7 @@ globalThis.NotaUI = (() => {
       case "batch":
         return research(+v);
       case "stop":
+        if (!running) return toast("No hay una investigación en curso");
         stop = true;
         toast("Se detendrá después de la ficha actual");
         return;

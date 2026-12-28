@@ -510,6 +510,7 @@ function finder() {
   );
   return (
     heading("Selección / Afinidad por notas", "Tu firma olfativa") +
+    (picks.length ? "" : "<p>No encontramos perfumes con ese presupuesto. Prueba con un monto mayor o sin límite.</p>") +
     picks
       .map(
         (p) =>
@@ -1070,7 +1071,14 @@ async function click(a, v, el) {
       break;
     case "add":
     case "now":
-      change(v, Number($("#qty")?.value ?? 1));
+      {
+        const qty = el.closest(".wrap")?.querySelector("#qty");
+        if (qty && (!qty.value || !qty.reportValidity())) {
+          toast("Elige una cantidad válida de al menos una unidad");
+          return;
+        }
+        change(v, Number(qty?.value ?? 1));
+      }
       if (a === "now") go("pago");
       else modal(bag(true));
       break;
@@ -1108,6 +1116,7 @@ async function click(a, v, el) {
       $(".zoom").dataset.v = v;
       break;
     case "answer":
+      if (quiz.length === 3 && v && Number(v) <= 0) throw Error("Escribe un presupuesto mayor que cero");
       quiz.push(v);
       await render();
       break;

@@ -449,10 +449,11 @@ details {
 }
 .sticky {
   position: sticky;
-  bottom: 12px;
-  text-align: right;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  text-align: left;
   width: fit-content;
-  margin-left: auto;
+  margin-right: auto;
+  z-index: 4;
 }
 .zoom,
 .mainshot {
@@ -471,8 +472,11 @@ details {
   height: auto;
   object-fit: contain;
 }
-.big:hover {
-  transform: scale(1.5);
+@media (hover: hover) {
+  .big:hover {
+    transform: scale(1.5);
+    transform-origin: center top;
+  }
 }
 #qty {
   width: 82px;
@@ -555,6 +559,8 @@ dialog.wide {
   width: min(1050px, 100%);
 }
 dialog .close {
+  position: relative;
+  z-index: 3;
   display: block;
   margin: 0 0 24px auto;
 }
@@ -569,7 +575,11 @@ dialog .close {
 body:has(dialog[open]) {
   overflow: hidden;
 }
+body:has(.sticky) #notice:not(:empty):not([hidden]) {
+  bottom: calc(86px + env(safe-area-inset-bottom));
+}
 #notice:not(:empty):not([hidden]) {
+  pointer-events: none;
   position: fixed;
   bottom: 25px;
   left: 50%;
