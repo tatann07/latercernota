@@ -640,3 +640,19 @@
   .admin .studio aside nav a:hover:not(.active) { color: #f3dfb8; }
   .admin .studio aside nav a.active:hover { color: #20190d; }
 }
+
+/* Fotografías del catálogo */
+img[src^="/media/ltn-"]:not(.icon) {
+  object-fit: contain;
+  background-color: #fff;
+}
+.cards .shot img[src^="/media/ltn-"] {
+  aspect-ratio: 1.12;
+  padding: 6%;
+}
+.mainshot[src^="/media/ltn-"] {
+  padding: 4%;
+}
+.productCell img[src^="/media/ltn-"] {
+  object-fit: contain;
+}
