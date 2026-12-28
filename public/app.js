@@ -66,7 +66,13 @@ function modal(html, wide = false) {
 drawer.onclose = () => {
   if ($("#notice")) document.body.append($("#notice"));
 };
+let activeWrites = 0;
 async function api(route, b) {
+  if (b) activeWrites++;
+  try { return await requestApi(route, b); }
+  finally { if (b) activeWrites--; }
+}
+async function requestApi(route, b) {
   let f = b instanceof FormData,
     r = await fetch("/api/" + route, {
       method: b ? "POST" : "GET",

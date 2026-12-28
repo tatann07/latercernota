@@ -121,7 +121,15 @@ app.get("/uploads/:file", async (req, res) => {
     .send(bytes);
 });
 app.use("/icons", express.static("node_modules/lucide-static/icons"));
-app.get(["/", "/index.html"], (req, res) => res.type("html").send(portada));
+const release = env.VERCEL_DEPLOYMENT_ID || env.VERCEL_URL || env.VERCEL_GIT_COMMIT_SHA || "local";
+const html = portada.replaceAll("__RELEASE__",encodeURIComponent(release));
+app.get("/version.json", (req,res)=>res.set("Cache-Control","no-store").json({release}));
+app.get(["/", "/index.html"], (req, res) => {
+  res.set("Cache-Control","no-store");
+  if (env.VERCEL_ENV==="production" && req.headers.host===env.VERCEL_URL && new URL(url).host!==req.headers.host)
+    return res.redirect(302,new URL(url).origin+req.originalUrl);
+  res.type("html").send(html);
+});
 app.use(express.static("public"));
 function expire(d) {
   for (let o of d.orders)

@@ -11,10 +11,11 @@ export default `<!doctype html>
     <title>LA TERCER NOTA</title>
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/media/title.woff2" as="font" crossorigin />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/atelier.css" />
-    <script src="/app.js" defer></script>
-    <script src="/suite.js" defer></script>
+    <link rel="stylesheet" href="/style.css?v=__RELEASE__" />
+    <link rel="stylesheet" href="/atelier.css?v=__RELEASE__" />
+    <script src="/updates.js?v=__RELEASE__" data-release="__RELEASE__" defer></script>
+    <script src="/app.js?v=__RELEASE__" defer></script>
+    <script src="/suite.js?v=__RELEASE__" defer></script>
   </head>
   <body>
     <a href="#contenido" class="skip">Saltar al contenido</a>
