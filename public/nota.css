@@ -1,0 +1,243 @@
+#notaRoot {
+  position: fixed;
+  right: clamp(12px, 2vw, 32px);
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 22;
+  font:
+    14px/1.5 Inter,
+    sans-serif;
+  --ni: #e6c784;
+  --nb: #12110f;
+}
+#notaRoot [hidden] {
+  display: none !important;
+}
+#notaRoot button,
+.notaDesk button {
+  border-radius: 10px;
+  min-height: 36px;
+  letter-spacing: normal;
+  text-transform: none;
+  font: 500 13px Inter;
+  padding: 9px 12px;
+}
+#notaRoot .notaFloat,
+#notaRoot .gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(115deg, #f1dcae, #d9b16c);
+  border: 0;
+  color: #1d170c;
+}
+#notaRoot .notaFloat {
+  padding: 15px 21px;
+  border-radius: 30px;
+  box-shadow: 0 6px 30px #0007;
+  gap: 10px;
+  letter-spacing: 0.06em;
+}
+#notaRoot .notaFloat img {
+  filter: none;
+}
+#notaChat {
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 32px));
+  height: min(710px, 88dvh);
+  background: var(--nb);
+  color: #f4ede0;
+  border: 1px solid #564733;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 12px 65px #000a;
+}
+.notaHead,
+.notaTips,
+.notaHead b,
+.notaCard,
+.notaTop,
+.notaTabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notaHead {
+  padding: 16px;
+  border-bottom: 1px solid #ffffff18;
+  background: linear-gradient(110deg, #292215, #191713);
+}
+.notaHead b {
+  margin-right: auto;
+  color: var(--ni);
+  font-size: 15px;
+}
+#notaRoot .notaHead button {
+  border: 0;
+  color: #e1d1b7;
+  background: none;
+  padding: 4px;
+}
+#notaLog {
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 120px;
+}
+#notaLog p,
+.notaText {
+  white-space: pre-wrap;
+}
+#notaLog p {
+  border-radius: 14px 14px 14px 3px;
+  background: #24211c;
+  margin: 0 20px 12px 0;
+  padding: 12px 14px;
+  color: #f5eee0;
+}
+#notaLog .mine {
+  margin: 10px 0 12px 34px;
+  background: #443621;
+  color: #f8e4b9;
+  border-radius: 14px 14px 3px 14px;
+}
+.notaCard {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #413727;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #d9cebb;
+}
+.notaCard .thumb {
+  background: white;
+  object-fit: contain;
+  border-radius: 8px;
+  width: 74px;
+  height: 88px;
+}
+.notaCard strong {
+  font-size: 13px;
+  color: #fff;
+}
+#notaRoot .notaCard button,
+#notaRoot .notaTips button {
+  padding: 7px 9px;
+  min-height: 30px;
+  color: var(--ni);
+  font-size: 11px;
+  margin: 5px 4px 0 0;
+  border: 1px solid #625338;
+  background: transparent;
+}
+.notaTips {
+  overflow: auto;
+  padding: 0 15px;
+  flex: none;
+  gap: 3px;
+  white-space: nowrap;
+}
+#notaRoot form {
+  display: grid;
+  gap: 7px;
+  padding: 12px 16px 16px;
+  margin: 0;
+  max-height: 48dvh;
+  overflow: auto;
+}
+#notaRoot label,
+#notaRoot form p {
+  font-size: 11px;
+  color: #c8bea9;
+  margin: 0;
+}
+#notaRoot textarea {
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: 14px Inter;
+  min-height: 55px;
+  resize: vertical;
+  margin: 3px 0;
+}
+#notaRoot input[type="file"] {
+  font-size: 12px;
+  padding: 4px;
+  border: none;
+  margin: 2px 0;
+}
+#notaRoot button:disabled,
+.notaDesk button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+body:has(dialog[open]) #notaRoot {
+  display: none;
+}
+.notaDesk {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 30px);
+  margin: 10px 0 24px;
+}
+.notaTop,
+.notaTabs {
+  flex-wrap: wrap;
+}
+.notaTop {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.admin .notaTop h3 {
+  margin: 6px 0;
+  font-size: 16px;
+}
+.notaTop span,
+.notaDesk p {
+  font-size: 13px;
+  color: var(--sub);
+}
+.notaTabs {
+  margin: 18px 0;
+}
+.notaDesk textarea {
+  min-height: 92px;
+}
+.notaDesk form {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.notaDesk form button {
+  justify-self: start;
+}
+#notaDrafts button {
+  margin: 4px;
+}
+.notaDesk .notaText {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+#notaWork select {
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  #notaRoot .notaFloat {
+    padding: 12px 15px;
+    font-size: 12px;
+  }
+  body:has(.sticky) #notaRoot {
+    bottom: 72px;
+  }
+  body:has(.sticky) #notaRoot:has(#notaChat:not([hidden])) {
+    bottom: 12px;
+  }
+  .notaTop h3 {
+    overflow-wrap: anywhere;
+  }
+}

@@ -9,7 +9,7 @@ const labels = {
   marketing: "Marketing",
   editor: "Editor visual",
   analitica: "Analítica",
-  asistente: "Asistente",
+  asistente: "NOTA AI",
   usuarios: "Usuarios y permisos",
   ajustes: "Configuración",
 };
@@ -1190,7 +1190,10 @@ function adminPage() {
     marketing,
     editor,
     analitica: () => dashboard(k),
-    asistente: assistant,
+    asistente: () =>
+      globalThis.NotaUI
+        ? NotaUI.dashboard() + toggleForm("Análisis por reglas", assistant())
+        : assistant(),
     usuarios: users,
     ajustes: () =>
       moduleForm(

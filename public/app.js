@@ -69,8 +69,11 @@ drawer.onclose = () => {
 let activeWrites = 0;
 async function api(route, b) {
   if (b) activeWrites++;
-  try { return await requestApi(route, b); }
-  finally { if (b) activeWrites--; }
+  try {
+    return await requestApi(route, b);
+  } finally {
+    if (b) activeWrites--;
+  }
 }
 async function requestApi(route, b) {
   let f = b instanceof FormData,
@@ -813,7 +816,16 @@ function page() {
       return comparison();
     case "regalo":
     case "asistente":
-      return finder();
+      return (
+        (S.nota?.enabled
+          ? btn(
+              "openNota",
+              e(S.nota.name) + " · Abrir conversación",
+              "",
+              "gold",
+            )
+          : "") + finder()
+      );
     case "bolsa":
       return bag();
     case "pago":
@@ -970,6 +982,7 @@ async function render(scroll = true) {
         "</main>" +
         footer();
     }
+    globalThis.NotaUI?.mount();
     if (route === "catalogo") {
       results();
       if (sessionStorage.focusSearch) {
@@ -1051,6 +1064,9 @@ async function click(a, v, el) {
       break;
     case "cart":
       modal(bag(true));
+      break;
+    case "openNota":
+      globalThis.NotaUI?.open();
       break;
     case "add":
     case "now":

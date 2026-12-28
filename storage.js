@@ -77,7 +77,9 @@ export function schema(local = false) {
 function encode(d) {
   let grouped = {
     ...d,
-    settings: ["cms", "config", "draft"].map((key) => ({ key, value: d[key] })),
+    settings: ["cms", "config", "draft", ...(d.nota ? ["nota"] : [])].map(
+      (key) => ({ key, value: d[key] }),
+    ),
     lines: [],
   };
   grouped.orders = d.orders.map(({ items, ...o }) => {

@@ -1,3 +1,4 @@
+import { installNota, publicAI, adminAI } from "./nota.js";
 import portada from "./portada.js";
 import { options, startExternal, capture, mercado } from "./payments.js";
 import { extras } from "./extras.js";
@@ -121,13 +122,23 @@ app.get("/uploads/:file", async (req, res) => {
     .send(bytes);
 });
 app.use("/icons", express.static("node_modules/lucide-static/icons"));
-const release = env.VERCEL_DEPLOYMENT_ID || env.VERCEL_URL || env.VERCEL_GIT_COMMIT_SHA || "local";
-const html = portada.replaceAll("__RELEASE__",encodeURIComponent(release));
-app.get("/version.json", (req,res)=>res.set("Cache-Control","no-store").json({release}));
+const release =
+  env.VERCEL_DEPLOYMENT_ID ||
+  env.VERCEL_URL ||
+  env.VERCEL_GIT_COMMIT_SHA ||
+  "local";
+const html = portada.replaceAll("__RELEASE__", encodeURIComponent(release));
+app.get("/version.json", (req, res) =>
+  res.set("Cache-Control", "no-store").json({ release }),
+);
 app.get(["/", "/index.html"], (req, res) => {
-  res.set("Cache-Control","no-store");
-  if (env.VERCEL_ENV==="production" && req.headers.host===env.VERCEL_URL && new URL(url).host!==req.headers.host)
-    return res.redirect(302,new URL(url).origin+req.originalUrl);
+  res.set("Cache-Control", "no-store");
+  if (
+    env.VERCEL_ENV === "production" &&
+    req.headers.host === env.VERCEL_URL &&
+    new URL(url).host !== req.headers.host
+  )
+    return res.redirect(302, new URL(url).origin + req.originalUrl);
   res.type("html").send(html);
 });
 app.use(express.static("public"));
@@ -452,6 +463,7 @@ app.get("/api/state", async (req, res) => {
       !d.users.some((x) => x.role === "Propietario"),
     config: d.config,
     cms: d.cms,
+    nota: publicAI(d),
     localAI: !!env.LOCAL_MODEL,
     external: options(),
     stripe: !!stripe,
@@ -475,7 +487,10 @@ app.get("/api/state", async (req, res) => {
 });
 app.get("/api/admin", async (req, res) => {
   let d = load();
-  res.json(suite(d, auth(req, d)));
+  const u = auth(req, d),
+    data = suite(d, u);
+  if (data.modules.includes("asistente")) data.nota = adminAI(d, u);
+  res.json(data);
 });
 app.post(
   "/api/me",
@@ -787,6 +802,7 @@ app.post("/api/admin", async (req, res) => {
 const upload = multer({
   limits: { fileSize: 3 * 1024 * 1024, files: 1 },
 }).single("file");
+installNota(app, { load, tx, user, auth, upload });
 app.post("/api/upload", upload, async (req, res) => {
   let d = load(),
     u = auth(req, d);

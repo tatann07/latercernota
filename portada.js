@@ -14,6 +14,8 @@ export default `<!doctype html>
     <link rel="stylesheet" href="/style.css?v=__RELEASE__" />
     <link rel="stylesheet" href="/atelier.css?v=__RELEASE__" />
     <script src="/updates.js?v=__RELEASE__" data-release="__RELEASE__" defer></script>
+    <link rel="stylesheet" href="/nota.css?v=__RELEASE__" />
+    <script src="/nota-ui.js?v=__RELEASE__" defer></script>
     <script src="/app.js?v=__RELEASE__" defer></script>
     <script src="/suite.js?v=__RELEASE__" defer></script>
   </head>

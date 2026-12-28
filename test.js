@@ -252,3 +252,153 @@ test("Reservas de invitado, rechazo de cuerpos inválidos y panel aislado", asyn
     400,
   );
 });
+
+test("NOTA AI · permisos, consulta local y hojas de proveedor sin modificar productos", async () => {
+  process.env.AI_ENABLED = "false";
+  const data = await state();
+  assert.equal(data.nota.online, false);
+  const local = await call("nota/chat", { question: "hasta $2500" });
+  assert.ok(
+    local.products.length &&
+      local.products.every((p) => p.price <= 2500 && p.cost === undefined),
+  );
+  assert.equal(
+    (await call("nota/chat", { question: "Mis pedidos" })).account,
+    true,
+  );
+  await call("nota/analysis", { question: "Ventas" }, client, 403);
+  await call("nota/settings", {}, client, 403);
+  await call("nota/research", { sku: "SN-75" }, admin, 503);
+  const report = await call("nota/analysis", { question: "Ventas" }, admin);
+  assert.equal(report.report.pedidosCobrados, 0);
+  assert.ok(
+    Array.isArray((await call("nota/audit", undefined, admin)).duplicates),
+  );
+  const file = await call(
+    "excel",
+    {
+      rows: [
+        ["SKU", "Producto", "Costo", "Existencias"],
+        ["SN-75", "Santal Minuit", 500, 16],
+      ],
+    },
+    admin,
+  );
+  const body = new FormData();
+  body.append("file", new Blob([file]), "ejemplo.xlsx");
+  const out = await call("nota/sheet", body, admin);
+  assert.equal(out.rows[0].match, "SN-75");
+  assert.equal(out.rows[0].data.cost, 500);
+  assert.equal(
+    (await state()).products.find((p) => p.sku === "SN-75").price,
+    data.products.find((p) => p.sku === "SN-75").price,
+  );
+});
+test("NOTA AI · proveedor simulado, cupos, fotografías, fuentes y autorización antes de publicar", async () => {
+  const original = globalThis.fetch;
+  Object.assign(process.env, {
+    AI_ENABLED: "true",
+    OPENAI_API_KEY: "test",
+    OPENAI_MODEL: "gpt-5.4-mini",
+  });
+  let requests = [];
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith("https://api.openai.com/"))
+      return original(url, init);
+    const params = JSON.parse(init.body);
+    requests.push(params);
+    const response = params.tools
+      ? "family: Amaderado de prueba\ntop: Cedro"
+      : params.text?.format.schema.properties.code
+        ? JSON.stringify({
+            answer: "Propuesta",
+            subject: "Prueba",
+            code: "TEST",
+            percent: 5,
+          })
+        : JSON.stringify({
+            answer: "Selección",
+            skus: ["SN-75", "NO-EXISTE"],
+            identification: "Atelier Nocturne Santal Minuit",
+          });
+    return Response.json({
+      status: "completed",
+      usage: { input_tokens: 100, output_tokens: 30 },
+      output: [
+        {
+          type: "message",
+          content: [
+            {
+              type: "output_text",
+              text: response,
+              annotations: [
+                {
+                  type: "url_citation",
+                  url: "https://example.com/perfume",
+                  title: "Referencia",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+  };
+  try {
+    const settings = (await call("admin", undefined, admin)).nota.settings;
+    await call("nota/settings", { ...settings, budget: 1, guest: 1 }, admin);
+    const upload = new FormData();
+    upload.append(
+      "file",
+      new Blob([fs.readFileSync("public/media/santal.webp")]),
+      "foto.webp",
+    );
+    const answer = await call("nota/chat", upload);
+    assert.equal(answer.products[0].sku, "SN-75");
+    assert.equal(requests[0].store, false);
+    assert.equal(requests[0].input[0].content[0].type, "input_image");
+    assert.ok(!JSON.stringify(requests[0]).includes('"cost"'));
+    const basic = await call("nota/chat", { question: "otra recomendación" });
+    assert.ok(basic.basic);
+    assert.equal(requests.length, 1);
+    const marketing = await call(
+      "nota/analysis",
+      { question: "Perfumes", mode: "marketing" },
+      admin,
+    );
+    assert.equal(marketing.code, "TEST");
+    assert.ok(!requests[1].input.includes(buyer));
+    const draft = await call("nota/research", { sku: "SN-75" }, admin);
+    assert.equal(draft.sources.length, 1);
+    assert.notEqual(
+      (await state()).products.find((p) => p.sku === "SN-75").family,
+      draft.values.family,
+    );
+    assert.ok(!(await state()).nota.drafts);
+    await call(
+      "nota/review",
+      { sku: "SN-75", accept: true, values: { ...draft.values, price: 1 } },
+      client,
+      403,
+    );
+    await call(
+      "nota/review",
+      { sku: "SN-75", accept: true, values: { ...draft.values, price: 1 } },
+      admin,
+    );
+    const updated = (await state()).products.find((p) => p.sku === "SN-75");
+    assert.equal(updated.family, draft.values.family);
+    assert.notEqual(updated.price, 1);
+    const panel = (await call("admin", undefined, admin)).nota;
+    assert.equal(panel.usage.requests, 3);
+    assert.equal(panel.usage.input, 300);
+    assert.ok(panel.usage.spent > 0);
+    await call("nota/settings", { ...settings, budget: 0 }, admin);
+    await call("nota/research", { sku: "SN-75" }, admin, 429);
+    assert.equal(requests.length, 3);
+  } finally {
+    globalThis.fetch = original;
+    process.env.AI_ENABLED = "false";
+    delete process.env.OPENAI_API_KEY;
+  }
+});
